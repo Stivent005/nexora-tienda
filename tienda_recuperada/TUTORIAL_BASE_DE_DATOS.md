@@ -33,7 +33,7 @@ Tiempo estimado: 20 a 30 minutos. Los nombres de los menús de Supabase pueden c
 
 Menú **SQL Editor**. Haz esto **en orden**:
 
-1. Abre `supabase/schema.sql` en un editor de texto, cambia `TU_CORREO@ejemplo.com` por **tu correo** (aparece **una sola vez**), copia **todo** el contenido, pégalo en el SQL Editor y pulsa **Run**. Debe terminar sin errores en rojo.
+1. Esta guía es histórica: no ejecutes este esquema. Si se reutiliza tras una revisión, cambia solo el valor `TU_CORREO_AQUI` del `INSERT` por el correo administrador; deja intacta la validación.
 2. Abre `supabase/schema_2_catalogo_puntos.sql`, copia **todo**, pégalo en una consulta nueva y pulsa **Run**. No hay que cambiar nada.
 
 Comprobación (opcional): ejecuta esto y verifica que las 7 tablas salgan con `true`:

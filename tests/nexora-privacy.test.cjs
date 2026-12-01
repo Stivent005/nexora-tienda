@@ -6,6 +6,12 @@ const vm = require("node:vm");
 
 const pointsSource = fs.readFileSync(path.join(__dirname, "../js/puntos.js"), "utf8");
 
+test("los textos del programa de puntos conservan caracteres UTF-8 legibles", () => {
+  assert.doesNotMatch(pointsSource, /[ÃÂâð�]/);
+  assert.match(pointsSource, /autenticación/);
+  assert.match(pointsSource, /¿Confirmas canjear/);
+});
+
 test("Mis puntos exige cuenta Auth y no consulta por ID de Free Fire", () => {
   const start = pointsSource.indexOf("function abrirPuntos() {");
   const end = pointsSource.indexOf("function fechaMovimientoPuntos", start);
@@ -39,13 +45,14 @@ test("las rutas antiguas por ID siguen cerradas en el cliente", async () => {
     Backend: { rpc() { rpcCalls += 1; return Promise.resolve({}); } },
     $: () => ({ textContent: "" })
   };
-  const verStart = pointsSource.indexOf("function verPuntos(ff, msg)");
-  const refreshStart = pointsSource.indexOf("function recargarCuenta(msg)");
-  const refreshEnd = pointsSource.indexOf("/* ==========================================\n   FORMULARIOS DE ACCESO", refreshStart);
+  const normalizedSource = pointsSource.replace(/\r\n/g, "\n");
+  const verStart = normalizedSource.indexOf("function verPuntos(ff, msg)");
+  const refreshStart = normalizedSource.indexOf("function recargarCuenta(msg)");
+  const refreshEnd = normalizedSource.indexOf("/* ==========================================\n   FORMULARIOS DE ACCESO", refreshStart);
   assert.ok(verStart >= 0 && refreshStart > verStart && refreshEnd > refreshStart);
 
-  const verEnd = pointsSource.indexOf("/* Vuelve a leer la cuenta", verStart);
-  vm.runInNewContext(pointsSource.slice(verStart, verEnd) + pointsSource.slice(refreshStart, refreshEnd) + "\nglobalThis.readPoints=verPuntos; globalThis.refreshPoints=recargarCuenta;", context);
+  const verEnd = normalizedSource.indexOf("/* Vuelve a leer la cuenta", verStart);
+  vm.runInNewContext(normalizedSource.slice(verStart, verEnd) + normalizedSource.slice(refreshStart, refreshEnd) + "\nglobalThis.readPoints=verPuntos; globalThis.refreshPoints=recargarCuenta;", context);
   assert.equal(await context.readPoints("123456789"), false);
   assert.equal(await context.refreshPoints(), false);
   assert.equal(rpcCalls, 0);

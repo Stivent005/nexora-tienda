@@ -118,6 +118,19 @@ test("el componente digital renderiza campos permitidos por producto con labels"
   assert.doesNotMatch(html, /type="password"|name="password"/i);
 });
 
+test("la carga inicial de Free Fire conserva productos que ya existen", () => {
+  const seed = fs.readFileSync(path.join(__dirname, "../scripts/supabase/21_sembrar_paquetes_diamantes_free_fire.sql"), "utf8");
+  assert.match(seed, /on conflict\s*\(id\)\s*do nothing/i);
+  assert.doesNotMatch(seed, /on conflict\s*\(id\)\s*do update/i);
+});
+
+test("el esquema de ejemplo no publica el correo personal del administrador", () => {
+  const schema = fs.readFileSync(path.join(__dirname, "../scripts/supabase/schema.sql"), "utf8");
+  assert.match(schema, /lower\('TU_CORREO_AQUI'\)/);
+  assert.match(schema, /email = 'tu_correo_aqui'/);
+  assert.doesNotMatch(schema, /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+});
+
 test("reglas de exclusión incluyen respaldos y configuración local", () => {
   const ignore = fs.readFileSync(path.join(__dirname, "../.gitignore"), "utf8");
   assert.match(ignore, /\/respaldos\//);
@@ -154,9 +167,21 @@ test("el control de favoritos tiene nombre accesible, estado y no aparece en el 
 });
 
 test("el preflight de publicación bloquea la configuración local y los datos sin revisar", () => {
-  const audit = spawnSync(process.execPath, [path.join(__dirname, "../scripts/audit-release.cjs")], {
-    cwd: path.join(__dirname, ".."), encoding: "utf8", windowsHide: true
-  });
+  const root = path.join(__dirname, "..");
+  const backupsDir = path.join(root, "respaldos");
+  const fixtureBackup = path.join(root, "css", `final.css.backup_test-${process.pid}-${Date.now()}`);
+  const createdBackupsDir = !fs.existsSync(backupsDir);
+  if (createdBackupsDir) fs.mkdirSync(backupsDir);
+  fs.writeFileSync(fixtureBackup, "fixture de prueba\n");
+  let audit;
+  try {
+    audit = spawnSync(process.execPath, [path.join(__dirname, "../scripts/audit-release.cjs")], {
+      cwd: root, encoding: "utf8", windowsHide: true
+    });
+  } finally {
+    fs.rmSync(fixtureBackup, { force: true });
+    if (createdBackupsDir) fs.rmSync(backupsDir, { recursive: true, force: true });
+  }
   assert.equal(audit.status, 1);
   assert.match(audit.stdout, /BLOQUEADO: js\/config\.js/);
   assert.match(audit.stdout, /REQUIERE REVISIÓN MANUAL; no se abre: data\/datos\.js/);

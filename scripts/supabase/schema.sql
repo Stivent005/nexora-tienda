@@ -1,8 +1,8 @@
 -- =====================================================================
 -- PEDIDOS EN LÍNEA — pega este archivo completo en Supabase > SQL Editor > Run.
 --
--- ANTES de ejecutarlo: cambia TU_CORREO@ejemplo.com por el correo con el que entras al panel
--- (es el ÚNICO lugar donde va tu correo; solo aparece una vez, en el paso 1).
+-- ANTES de ejecutarlo: reemplaza solo el valor TU_CORREO_AQUI dentro del INSERT
+-- por el correo con el que entras al panel. No cambies el texto del bloque de validación.
 --
 -- Es seguro ejecutarlo varias veces y también sobre la versión anterior de este archivo:
 -- no borra tus pedidos, solo actualiza las reglas.
@@ -18,14 +18,14 @@ create table if not exists public.admins (
 alter table public.admins enable row level security;
 revoke all on public.admins from anon, authenticated;
 
-insert into public.admins (email) values (lower('darin1234valencia@gmail.com'))
+insert into public.admins (email) values (lower('TU_CORREO_AQUI'))
 on conflict (email) do nothing;
 
 -- Si olvidaste cambiar el correo, se detiene aquí y no queda nada a medias.
 do $$
 begin
-  if exists (select 1 from public.admins where email like 'tu\_correo@ejemplo.com') then
-    raise exception 'Cambia TU_CORREO@ejemplo.com por tu correo real y vuelve a ejecutar.';
+  if exists (select 1 from public.admins where email = 'tu_correo_aqui') then
+    raise exception 'Cambia TU_CORREO_AQUI por tu correo real y vuelve a ejecutar.';
   end if;
 end $$;
 

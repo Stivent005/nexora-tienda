@@ -8,6 +8,7 @@ const sql = fs.readFileSync(path.join(root, "scripts/supabase/18_puntos_clientes
 const backend = fs.readFileSync(path.join(root, "js/backend.js"), "utf8");
 const admin = fs.readFileSync(path.join(root, "js/admin.js"), "utf8");
 const pointsPage = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const pointsAdminPage = fs.readFileSync(path.join(root, "admin.html"), "utf8");
 
 test("la cartera se vincula a Auth y solo las RPC concedidas consultan el UID propio", () => {
   assert.match(sql, /user_id uuid primary key references auth\.users\(id\)/i);
@@ -50,5 +51,6 @@ test("el navegador no manda saldo, UID ni cantidad y usa scripts versionados", (
   assert.match(admin, /bienvenida/);
   assert.match(admin, /Guardar configur/);
   assert.match(pointsPage, /js\/backend\.js\?v=20261127-catalog-2/);
-  assert.match(pointsPage, /js\/puntos\.js\?v=20261126-puntos-auth-1/);
+  assert.match(pointsPage, /js\/puntos\.js\?v=20261201-puntos-utf8-1/);
+  assert.match(pointsAdminPage, /js\/puntos\.js\?v=20261201-puntos-utf8-1/);
 });

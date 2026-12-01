@@ -609,7 +609,7 @@ function askPin(){
     h+='<div class="form-field" id="grp-ml">' +
       '<label class="field-label" for="ml">'+esc(T("login.correo"))+' *</label>' +
       '<div class="input-wrap">' +
-        '<input id="ml" type="email" autocomplete="username" placeholder="admin@tutienda.com">' +
+        '<input id="ml" type="email" autocomplete="username" placeholder="Tu correo de administrador">' +
         '<span class="field-icon" aria-hidden="true"></span>' +
       '</div>' +
       '<div class="field-msg"></div>' +

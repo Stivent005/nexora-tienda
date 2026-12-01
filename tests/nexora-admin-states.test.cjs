@@ -6,6 +6,14 @@ const vm = require("node:vm");
 
 const root = path.join(__dirname, "..");
 
+test("el acceso de administración usa una muestra genérica y no expone un correo", () => {
+  const source = fs.readFileSync(path.join(root, "js/admin.js"), "utf8");
+  const page = fs.readFileSync(path.join(root, "admin.html"), "utf8");
+  assert.match(source, /placeholder="Tu correo de administrador"/);
+  assert.match(page, /js\/admin\.js\?v=20261201-admin-email-1/);
+  assert.doesNotMatch(source, /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+});
+
 test("Clientes agrupa los pedidos, permite buscar y distingue un fallo de carga", () => {
   const panel = { innerHTML: "" };
   const search = {

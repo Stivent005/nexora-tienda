@@ -72,7 +72,7 @@ from (values
   ('ff-diam-5000', '5.000 diamantes Free Fire', '5.000 diamantes', 'FF-DIAM-5000',160000,  '/images/ff-cofre-rojo-diamantes.jpg'),
   ('ff-diam-6120', '6.120 diamantes Free Fire', '6.120 diamantes', 'FF-DIAM-6120',170000,  '/images/ff-caja-segura-diamantes.jpg')
 ) as p(id, nombre, paquete, sku, precio, imagen)
-on conflict (id) do update set datos = excluded.datos, activo = excluded.activo;
+on conflict (id) do nothing;
 
 notify pgrst, 'reload schema';
 commit;
